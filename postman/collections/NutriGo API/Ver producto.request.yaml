@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/productos/21/"
+method: GET
+order: 6000

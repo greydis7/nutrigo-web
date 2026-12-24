@@ -1,0 +1,8 @@
+/* Copiado de nutrigopr2/src/App.css */
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.hero { position: relative; }
+#center { display:flex; flex-direction:column; gap:25px; align-items:center; }

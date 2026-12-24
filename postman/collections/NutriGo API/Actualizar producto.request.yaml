@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/productos/13/"
+method: PATCH
+body:
+  type: json
+  content: '{"precio": 10990}'
+order: 5000

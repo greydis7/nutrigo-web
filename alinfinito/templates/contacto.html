@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contacto | NutriGo</title>
+    <link rel="icon" href="{% static 'img/iconew.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'inicio' %}" aria-label="NutriGo, inicio">
+                <img src="{% static 'img/iconew.ico' %}" alt="">
+                <span>Nutri<span>Go</span></span>
+            </a>
+            <a class="back-link" href="{% url 'inicio' %}">← Volver al catálogo</a>
+        </div>
+    </header>
+    <main class="secondary-page">
+        <div class="container">
+            <section class="secondary-card centered" aria-labelledby="contact-title">
+                <div class="secondary-header">
+                    <p class="eyebrow">Estamos para ayudarte</p>
+                    <h1 id="contact-title">Contáctanos</h1>
+                    <p>Cuéntanos cómo podemos ayudarte y te responderemos pronto.</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div style="background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; border: 1px solid #bbf7d0;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <label for="id_nombre">Nombre</label>
+                        <input id="id_nombre" name="nombre" type="text" autocomplete="name" required value="{{ form.nombre.value|default:'' }}">
+                    </div>
+                    <div class="form-field">
+                        <label for="id_correo">Correo electrónico</label>
+                        <input id="id_correo" name="correo" type="email" autocomplete="email" required value="{{ form.correo.value|default:'' }}">
+                    </div>
+                    <div class="form-field">
+                        <label for="id_asunto">Asunto</label>
+                        <input id="id_asunto" name="asunto" type="text" required value="{{ form.asunto.value|default:'' }}">
+                    </div>
+                    <div class="form-field">
+                        <label for="id_mensaje">Mensaje</label>
+                        <textarea id="id_mensaje" name="mensaje" rows="4" required>{{ form.mensaje.value|default:'' }}</textarea>
+                    </div>
+                    <button class="form-submit" type="submit">Enviar mensaje</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión | NutriGo</title>
+    <link rel="icon" href="{% static 'img/iconew.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'inicio' %}" aria-label="NutriGo, inicio">
+                <img src="{% static 'img/iconew.ico' %}" alt="">
+                <span>Nutri<span>Go</span></span>
+            </a>
+            <a class="back-link" href="{% url 'inicio' %}">← Volver al catálogo</a>
+        </div>
+    </header>
+    <main class="secondary-page">
+        <div class="container">
+            <section class="secondary-card centered" aria-labelledby="login-title">
+                <div class="secondary-header">
+                    <p class="eyebrow">Qué bueno verte</p>
+                    <h1 id="login-title">Inicia sesión</h1>
+                    <p>Accede a tus pedidos y disfruta una experiencia NutriGo personalizada.</p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <label for="email">Correo electrónico</label>
+                        <input id="email" name="email" type="email" autocomplete="email" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="password">Contraseña</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                    <button class="form-submit" type="submit">Ingresar</button>
+                    <a class="helper-link" href="#recuperar">¿Olvidaste tu contraseña?</a>
+                    <a class="helper-link" href="{% url 'inicio' %}">← Volver al catálogo</a>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

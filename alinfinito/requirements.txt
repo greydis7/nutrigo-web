@@ -1,0 +1,8 @@
+Django>=5.1,<5.3
+djangorestframework
+djangorestframework-simplejwt
+django-crispy-forms
+crispy-bootstrap5
+Pillow
+python-dotenv
+PyMySQL

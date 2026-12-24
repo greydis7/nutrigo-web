@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/token/"
+method: POST
+body:
+  type: json
+  content: '{"username": "tu_usuario", "password": "TU_CONTRASEÑA"}'
+order: 1000

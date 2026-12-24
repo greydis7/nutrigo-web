@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/sync/"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: archivo
+      src:
+        - alinfinito/datos_offline.json
+      description: ""
+      disabled: false
+order: 8000

@@ -1,0 +1,43 @@
+$kind: collection
+variables:
+  - key: base_url
+    value: ""
+    disabled: false
+  - key: json_web_token_1bcu
+    secret: true
+    disabled: false
+  - key: json_web_token_1bcu
+    secret: true
+    disabled: false
+  - key: json_web_token_1bcu
+    secret: true
+    disabled: false
+  - key: json_web_token_1bcu
+    secret: true
+    disabled: false
+  - key: json_web_token_1bcu
+    secret: true
+    disabled: false
+  - key: json_web_token_06hi
+    secret: true
+    disabled: false
+  - key: json_web_token_0850
+    secret: true
+    disabled: false
+  - key: json_web_token_0651
+    secret: true
+    disabled: false
+  - key: json_web_token_0x2f
+    secret: true
+    disabled: false
+  - key: json_web_token_0x2f
+    secret: true
+    disabled: false
+auth:
+  - id: d0eefe6b-94b6-4cfe-a738-d848e02c0240
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{access_token}}"
+    rules:
+      url: 127.0.0.1:8000/*

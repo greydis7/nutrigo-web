@@ -1,0 +1,17 @@
+{
+  "entidad": "productos",
+  "origen": "Terminal móvil terreno - Zona Sur",
+  "fecha_recoleccion": "2026-12-08T10:30:00Z",
+  "datos": [
+    {"nombre": "Colágeno Hidrolizado", "categoria": "Suplementos", "descripcion": "Apoya articulaciones y piel.", "precio": 24990, "imagen": "colageno.webp"},
+    {"nombre": "BCAA 2:1:1", "categoria": "Aminoácidos", "descripcion": "Recuperación muscular.", "precio": 27990},
+    {"nombre": "Vitamina D3 5000 UI", "categoria": "Vitaminas", "descripcion": "Soporte inmunológico.", "precio": 12990, "imagen": "../../etc/vitd3.png"},
+    {"nombre": "Barra Proteica Choco", "categoria": "Snacks", "descripcion": "20 g de proteína por barra.", "precio": 1990},
+    {"nombre": "Magnesio Citrato", "categoria": "Minerales", "descripcion": "Función muscular y descanso.", "precio": 15990},
+    {"nombre": "", "categoria": "Suplementos", "descripcion": "Nombre vacío (corrupto).", "precio": 9990},
+    {"nombre": "Producto con precio negativo", "categoria": "Suplementos", "descripcion": "Precio inválido.", "precio": -500},
+    {"nombre": "Producto sin categoría", "descripcion": "Falta un campo obligatorio.", "precio": 5000},
+    {"nombre": "Precio en texto", "categoria": "Suplementos", "descripcion": "Tipo incorrecto.", "precio": "abc"},
+    {"nombre": "Magnesio Citrato", "categoria": "Minerales", "descripcion": "Repetido en el mismo lote.", "precio": 15990}
+]
+}

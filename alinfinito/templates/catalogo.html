@@ -1,0 +1,232 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriGo - Catálogo</title>
+    <link rel="icon" href="{% static 'img/iconew.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        #toast-notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: #16a34a;
+            color: #ffffff;
+            padding: 12px 22px;
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+            font-weight: 600;
+            font-size: 0.95rem;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+        #toast-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body style="background-color: #f8fafc; font-family: sans-serif;">
+
+    <header class="navbar" style="background:#fff; padding: 1rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <a href="{% url 'inicio' %}" style="text-decoration: none; font-weight: bold; color: #16a34a; font-size: 1.4rem;">NutriGo</a>
+            <a href="{% url 'inicio' %}" style="text-decoration: none; color: #64748b; font-weight: 500;">Inicio</a>
+            <a href="{% url 'catalogo' %}" style="text-decoration: none; color: #16a34a; font-weight: 600;">Catálogo</a>
+            <a href="{% url 'pedidos' %}" style="text-decoration: none; color: #475569; font-weight: 500;">
+                {% if user.is_staff or user.is_superuser %}Gestión de Pedidos{% else %}Mis Pedidos{% endif %}
+            </a>
+            <a href="{% url 'contacto' %}" style="text-decoration: none; color: #475569; font-weight: 500;">
+                {% if user.is_staff or user.is_superuser %}Mensajes Recibidos{% else %}Contacto{% endif %}
+            </a>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            {% if not user.is_staff and not user.is_superuser %}
+                <a href="{% url 'ver_carrito' %}" style="text-decoration: none; background: #f1f5f9; padding: 8px 14px; border-radius: 20px; font-weight: bold; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+                    🛒 Carrito: <span id="cart-counter" style="background: #16a34a; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.85rem;">{{ total_items|default:"0" }}</span>
+                </a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                {% if user.is_staff or user.is_superuser %}
+                    <span style="background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
+                        Admin: {{ user.username }}
+                    </span>
+                    <a href="/admin/" style="background: #1e293b; color: white; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;">
+                        Panel Django
+                    </a>
+                {% else %}
+                    <span style="font-weight: 600; color: #16a34a;">Hola, {{ user.username }}</span>
+                {% endif %}
+                <form method="POST" action="{% url 'logout' %}" style="display: inline; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #ef4444; border: none; cursor: pointer; color: white; padding: 6px 12px; border-radius: 6px; font-weight: 500;">
+                        Cerrar sesión
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'registro' %}" style="color: #16a34a; text-decoration: none; font-weight: 600;">Registrarse</a>
+                <a href="{% url 'login' %}" style="background: #16a34a; color: white; text-decoration: none; padding: 6px 14px; border-radius: 6px; font-weight: 500;">Iniciar sesión</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 1200px; margin: 2.5rem auto; padding: 0 1.5rem;">
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; border: 1px solid #bbf7d0;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <div>
+                <h1 style="color: #1e293b; margin: 0;">Catálogo de Productos</h1>
+                <p style="color: #64748b; margin: 0.3rem 0 0 0;">
+                    {% if user.is_staff or user.is_superuser %}
+                        Vista administrativa: gestiona altas, bajas y modificaciones de productos.
+                    {% else %}
+                        Selecciona tus productos favoritos y agrégalos a tu pedido.
+                    {% endif %}
+                </p>
+            </div>
+            
+            {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'producto_crear' %}" style="background: #16a34a; color: white; text-decoration: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">
+                    + Nuevo Producto
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Filtros funcionales -->
+        <div class="category-filters" aria-label="Filtrar por categoría" style="margin-bottom:1.5rem; display:flex; gap:8px;">
+            <a href="{% url 'catalogo' %}" class="filter {% if not request.GET.categoria or request.GET.categoria == 'Todos' %}active{% endif %}" style="text-decoration:none;">Todos</a>
+            <a href="{% url 'catalogo' %}?categoria=Proteínas" class="filter {% if request.GET.categoria == 'Proteínas' or request.GET.categoria == 'Proteinas' %}active{% endif %}" style="text-decoration:none;">Proteínas</a>
+            <a href="{% url 'catalogo' %}?categoria=Suplementos" class="filter {% if request.GET.categoria == 'Suplementos' %}active{% endif %}" style="text-decoration:none;">Suplementos</a>
+            <a href="{% url 'catalogo' %}?categoria=Vitaminas" class="filter {% if request.GET.categoria == 'Vitaminas' %}active{% endif %}" style="text-decoration:none;">Vitaminas</a>
+        </div>
+
+        <!-- Grilla con el diseño idéntico al de tu captura -->
+        <div class="products-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem;">
+            {% for prod in productos %}
+            <article class="product-card" style="position: relative; background: #fff; border-radius: 16px; padding: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div class="product-img" style="position: relative; height: 180px; display: flex; justify-content: center; align-items: center; margin-bottom: 0.8rem;">
+                        <span class="badge" style="position: absolute; top: 10px; left: 10px; background: #16a34a; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem;">{{ prod.categoria }}</span>
+                        
+                        <img class="product-image" 
+                             src="{% static 'img/' %}{{ prod.imagen_archivo }}" 
+                             alt="{{ prod.nombre }}" 
+                             style="max-height: 160px; max-width: 100%; object-fit: contain;">
+                    </div>
+
+                    <h3 style="margin: 0 0 0.5rem 0; color: #0f172a;">{{ prod.nombre }}</h3>
+                    <p style="margin: 0 0 1rem 0; color: #475569; font-size: 0.95rem;">{{ prod.descripcion }}</p>
+                </div>
+
+                <div>
+                    <div class="product-bottom" style="display:flex; align-items:center; justify-content:space-between; margin-top: 1rem;">
+                        <span class="product-price" style="font-weight:700; color:#0f172a; font-size: 1.15rem;">${{ prod.precio|intcomma }}</span>
+                        
+                        {% if not user.is_staff and not user.is_superuser %}
+                            {% if user.is_authenticated %}
+                                <button type="button" onclick="agregarCarritoAjax('{{ prod.id }}')" style="background:#16a34a; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:1.1rem; cursor:pointer;">
+                                    +
+                                </button>
+                            {% else %}
+                                <button type="button" onclick="abrirModal()" style="background:#16a34a; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:1.1rem; cursor:pointer;">
+                                    +
+                                </button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    {% if user.is_staff or user.is_superuser %}
+                    <div style="display: flex; gap: 8px; margin-top: 12px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
+                        <a href="{% url 'producto_editar' prod.id %}" style="flex: 1; text-align: center; background: #f1f5f9; color: #334155; text-decoration: none; padding: 6px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;">Editar</a>
+                        <a href="{% url 'producto_eliminar' prod.id %}" style="flex: 1; text-align: center; background: #fee2e2; color: #dc2626; text-decoration: none; padding: 6px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;">Eliminar</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+                <p style="color: #64748b; grid-column: 1 / -1; text-align: center; padding: 2rem;">No se encontraron productos.</p>
+            {% endfor %}
+        </div>
+    </main>
+
+    <div id="toast-notification">Producto añadido al carrito</div>
+
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="color: #0f172a; margin-top: 0; margin-bottom: 0.5rem;">¡Inicia sesión para comprar!</h3>
+            <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem;">Para agregar productos a tu carrito necesitas contar con una cuenta activa en NutriGo.</p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="{% url 'login' %}" style="background: #16a34a; color: white; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 600;">Iniciar Sesión</a>
+                <a href="{% url 'registro' %}" style="background: #f1f5f9; color: #334155; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 600;">Crear Cuenta Nueva</a>
+                <button type="button" onclick="cerrarModal()" style="background: none; border: none; color: #94a3b8; cursor: pointer; padding: 6px; font-size: 0.9rem;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal() { document.getElementById('loginModal').style.display = 'flex'; }
+        function cerrarModal() { document.getElementById('loginModal').style.display = 'none'; }
+
+        function mostrarToast(texto) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = texto;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        function agregarCarritoAjax(productoId) {
+            fetch(`/carrito/agregar/${productoId}/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => {
+                if (res.status === 401) {
+                    abrirModal();
+                    return null;
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data && data.status === 'success') {
+                    const counter = document.getElementById('cart-counter');
+                    if (counter) counter.textContent = data.total_items;
+                    mostrarToast(data.mensaje);
+                }
+            })
+            .catch(err => console.error("Error carrito:", err));
+        }
+    </script>
+</body>
+</html>

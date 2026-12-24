@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/productos/"
+method: POST
+body:
+  type: json
+  content: '{"nombre": "Test API", "categoria": "Suplementos", "descripcion":
+    "Producto de prueba", "precio": 9990}'
+order: 4000

@@ -1,0 +1,13 @@
+# Entorno virtual y archivos de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales y archivos de usuario
+*.sqlite3

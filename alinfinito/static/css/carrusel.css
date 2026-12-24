@@ -1,0 +1,8 @@
+/* Copiado de nutrigopr2/src/carrusel.css */
+.carousel { position: relative; max-width: 800px; margin: 50px auto; overflow: hidden; border-radius: 10px; }
+.carousel-track { display:flex; transition: transform 0.6s ease-in-out; }
+.carousel-slide { min-width:100%; box-sizing:border-box; }
+.carousel-slide img { width:100%; display:block; }
+.carousel-btn { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.5); color:white; border:none; padding:10px; cursor:pointer; font-size:18px; border-radius:50%; }
+.prev{ left:10px; }
+.next{ right:10px; }

@@ -1,0 +1,58 @@
+{
+    "productos": [
+        {
+            "id": 1,
+            "nombre": "Protein Gold Standard",
+            "categoria": "Proteínas",
+            "descripcion": "Mezcla premium para recuperación muscular y energía sostenida.",
+            "precio": 89990,
+            "imagen": "producto1.png"
+        },
+        {
+            "id": 2,
+            "nombre": "Creatina Micronized",
+            "categoria": "Suplementos",
+            "descripcion": "Mejora fuerza y potencia explosiva en tus entrenamientos.",
+            "precio": 30990,
+            "imagen": "producto2.jpg"
+        },
+        {
+            "id": 3,
+            "nombre": "Optimum Pro Gainer",
+            "categoria": "Proteínas",
+            "descripcion": "Mezcla óptima de proteínas y carbohidratos para masa muscular.",
+            "precio": 84990,
+            "imagen": "producto3.webp"
+        },
+        {
+            "id": 4,
+            "nombre": "Pro ZMA Sportlab",
+            "categoria": "Vitaminas",
+            "descripcion": "Combinación de Zinc y Magnesio para favorecer el descanso nocturno.",
+            "precio": 65990,
+            "imagen": "producto4.webp"
+        },
+        {
+            "id": 5,
+            "nombre": "Omega 3 Ultra Puro",
+            "categoria": "Suplementos",
+            "descripcion": "Ácidos grasos esenciales para salud cardiovascular y cerebral.",
+            "precio": 19990,
+            "imagen": "omega3.webp"
+        },
+        {
+            "id": 6,
+            "nombre": "Barrita",
+            "categoria": "Proteínas",
+            "descripcion": "aaaa",
+            "precio": 2000,
+            "imagen": "s127009-14box-33-0d27b4e4-407e-4b36-ada1-41c4e4190ff9.webp"
+        }
+    ],
+    "pendientes_sincronizacion": {
+        "productos_nuevos": [],
+        "pedidos_nuevos": [],
+        "contactos_nuevos": [],
+        "productos_editados": []
+    }
+}

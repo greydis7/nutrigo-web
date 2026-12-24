@@ -1,0 +1,266 @@
+{% load static %}
+{% load humanize %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NutriGo | Come bien, vive mejor</title>
+    <link rel="icon" href="{% static 'img/iconew.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        #toast-notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: #16a34a;
+            color: #ffffff;
+            padding: 12px 22px;
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+            font-weight: 600;
+            font-size: 0.95rem;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+        #toast-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .filter-btn {
+            border: none;
+            cursor: pointer;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .filter-btn.active {
+            background: #16a34a;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'inicio' %}" aria-label="NutriGo, inicio">
+                <img src="{% static 'img/iconew.ico' %}" alt="">
+                <span>Nutri<span>Go</span></span>
+            </a>
+            <nav class="main-nav" aria-label="Navegación principal">
+                <a class="active" href="{% url 'inicio' %}">Inicio</a>
+                <a href="{% url 'catalogo' %}">Catálogo</a>
+                <a href="{% url 'pedidos' %}">
+                    {% if user.is_staff or user.is_superuser %}Gestión Pedidos{% else %}Mis Pedidos{% endif %}
+                </a>
+                <a href="{% url 'contacto' %}">
+                    {% if user.is_staff or user.is_superuser %}Mensajes{% else %}Contacto{% endif %}
+                </a>
+            </nav>
+            <div class="header-actions" style="display: flex; align-items: center; gap: 0.75rem;">
+                {% if not user.is_staff and not user.is_superuser %}
+                <a href="{% url 'ver_carrito' %}" class="cart-button" style="text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                    <span aria-hidden="true">🛒</span><b id="cart-counter">{{ total_items|default:"0" }}</b>
+                </a>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    {% if user.is_staff or user.is_superuser %}
+                        <span style="background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
+                            Admin: {{ user.username }}
+                        </span>
+                        <a href="/admin/" style="background: #1e293b; color: white; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;">
+                            Panel Admin
+                        </a>
+                    {% else %}
+                        <span style="font-weight: 600; color: #16a34a;">Hola, {{ user.username }}</span>
+                    {% endif %}
+                    <form method="POST" action="{% url 'logout' %}" style="display: inline; margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-login" style="background: #ef4444; border: none; cursor: pointer; color: white;">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'registro' %}" style="color: #16a34a; text-decoration: none; font-weight: 600; margin-right: 5px;">Registrarse</a>
+                    <a class="btn-login" href="{% url 'login' %}">Iniciar sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Banner de avisos / mantenimiento (se activa si apagan la base de datos) -->
+        {% if messages %}
+        <div class="container" style="margin-top: 1.5rem;">
+            {% for message in messages %}
+                <div style="background-color: #fef3c7; color: #92400e; padding: 12px 18px; border-radius: 8px; font-weight: 500; border: 1px solid #fde68a; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 1rem;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="hero">
+            <div class="container hero-content">
+                <div class="hero-copy">
+                    <p class="eyebrow">Nutrición que se disfruta</p>
+                    <h1>Tu comida saludable, <em>a tu ritmo.</em></h1>
+                    <p class="hero-text">Elige ingredientes frescos, sabores increíbles y la energía que necesitas para tu día.</p>
+                    
+                    <form class="search-form" action="{% url 'catalogo' %}" method="GET" role="search">
+                        <label class="sr-only" for="product-search">Buscar productos</label>
+                        <span aria-hidden="true">⌕</span>
+                        <input id="product-search" name="q" type="search" placeholder="¿Qué te gustaría buscar? (ej: Proteína)">
+                        <button type="submit">Buscar</button>
+                    </form>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-badge" style="position: absolute !important; top: 30px !important; right: -60px !important; transform: none !important; z-index: 50 !important; font-size: 0.8rem !important; padding: 8px 14px !important;">
+                        <strong>100%</strong>
+                        <span>fresco y natural</span>
+                    </div>
+                    <img src="{% static 'img/carrusel3.jpg' %}" alt="Nutricionista NutriGo" class="hero-img">
+                </div>
+            </div>
+        </section>
+
+        <section class="catalog container" id="catalogo">
+            <div class="section-heading">
+                <div><p class="eyebrow">Elige tu favorito</p><h2>Catálogo saludable</h2></div>
+                <a class="view-all" href="{% url 'catalogo' %}">Ver todo <span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="category-filters" style="display: flex; gap: 10px; margin-bottom: 2rem;">
+                <button type="button" onclick="filtrarCatalogo('Todos', this)" class="filter-btn active">Todos</button>
+                <button type="button" onclick="filtrarCatalogo('Proteínas', this)" class="filter-btn">Proteínas</button>
+                <button type="button" onclick="filtrarCatalogo('Suplementos', this)" class="filter-btn">Suplementos</button>
+                <button type="button" onclick="filtrarCatalogo('Vitaminas', this)" class="filter-btn">Vitaminas</button>
+            </div>
+
+            <div class="product-grid" id="product-container">
+                {% for prod in productos %}
+                <article class="product-card" data-category="{{ prod.categoria }}">
+                    <div class="product-image">
+                        <span class="badge">{{ prod.categoria }}</span>
+                        <img src="{% static 'img/' %}{{ prod.imagen_archivo }}" 
+                             alt="{{ prod.nombre }}" 
+                             style="max-height: 180px; object-fit: contain;">
+                    </div>
+                    <div class="product-info">
+                        <h3>{{ prod.nombre }}</h3>
+                        <p>{{ prod.descripcion }}</p>
+                        <div class="product-bottom">
+                            <strong>${{ prod.precio|intcomma }}</strong>
+                            {% if not user.is_staff and not user.is_superuser %}
+                                {% if user.is_authenticated %}
+                                    <button class="add-button" type="button" onclick="agregarCarritoAjax('{{ prod.id }}')">+</button>
+                                {% else %}
+                                    <button class="add-button" type="button" onclick="abrirModal()">+</button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <div id="toast-notification">Producto añadido al carrito</div>
+
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="color: #0f172a; margin-top: 0; margin-bottom: 0.5rem;">¡Inicia sesión para pedir!</h3>
+            <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem;">Para agregar productos a tu carrito necesitas una cuenta en NutriGo.</p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="{% url 'login' %}" style="background: #16a34a; color: white; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 600;">Iniciar Sesión</a>
+                <a href="{% url 'registro' %}" style="background: #f1f5f9; color: #334155; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 600;">Crear Cuenta Nueva</a>
+                <button type="button" onclick="cerrarModal()" style="background: none; border: none; color: #94a3b8; cursor: pointer; padding: 6px; font-size: 0.9rem;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="contacto"><div class="container"><strong>Nutri<span>Go</span></strong><p>Comer bien nunca fue tan fácil.</p><small>© 2026 NutriGo</small><small>Visitas en esta sesión: {{ visitas_sesion }} | Última visita (cookie): {{ cookie_ultima_visita }}</small></div></footer>
+
+    <script>
+        function normalizarTexto(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        }
+
+        function filtrarCatalogo(cat, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const catNorm = normalizarTexto(cat);
+            const tarjetas = document.querySelectorAll('#product-container .product-card');
+
+            tarjetas.forEach(card => {
+                const cardCat = normalizarTexto(card.getAttribute('data-category') || '');
+                if (catNorm === 'todos' || cardCat.includes(catNorm)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function abrirModal() { document.getElementById('loginModal').style.display = 'flex'; }
+        function cerrarModal() { document.getElementById('loginModal').style.display = 'none'; }
+
+        function mostrarToast(texto) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = texto;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+
+        function agregarCarritoAjax(productoId) {
+            fetch(`/carrito/agregar/${productoId}/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => {
+                if (res.status === 401) {
+                    abrirModal();
+                    return null;
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data && data.status === 'success') {
+                    const counter = document.getElementById('cart-counter');
+                    if (counter) counter.textContent = data.total_items;
+                    mostrarToast(data.mensaje);
+                }
+            })
+            .catch(err => console.error("Error carrito:", err));
+        }
+    </script>
+</body>
+</html>

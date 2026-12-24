@@ -1,0 +1,52 @@
+{% load static %}
+{% load humanize %}
+{% load crispy_forms_tags %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Compra | NutriGo</title>
+    <link rel="icon" href="{% static 'img/iconew.ico' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body style="background-color: #f8fafc; font-family: sans-serif;">
+
+    <header class="navbar" style="background:#fff; padding: 1rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+        <a href="{% url 'inicio' %}" style="text-decoration: none; font-weight: bold; color: #16a34a; font-size: 1.4rem;">NutriGo</a>
+        <a href="{% url 'ver_carrito' %}" style="text-decoration: none; color: #64748b; font-weight: 500;">← Volver al Carrito</a>
+    </header>
+
+    <main class="container py-5" style="max-width: 750px;">
+        <div class="row g-4">
+            <!-- Resumen de compra -->
+            <div class="col-12">
+                <div class="card p-4 border-0 shadow-sm rounded-4" style="background: #f0fdf4; border: 1px solid #bbf7d0 !important;">
+                    <h5 class="fw-bold text-success mb-2">Resumen de tu Pedido</h5>
+                    <p class="mb-1 text-muted"><strong>Productos:</strong> {{ resumen_productos }}</p>
+                    <h4 class="fw-bold text-dark mt-2">Total a Pagar: <span class="text-success">${{ total_compra|intcomma }}</span></h4>
+                </div>
+            </div>
+
+            <!-- Formulario de datos del cliente -->
+            <div class="col-12">
+                <div class="card p-4 border-0 shadow-sm rounded-4 bg-white">
+                    <h4 class="fw-bold text-dark mb-1">Datos del Cliente y Despacho</h4>
+                    <p class="text-muted small mb-4">Ingresa tus datos para registrar formalmente la orden en la base de datos.</p>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        {{ form | crispy }}
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'ver_carrito' %}" class="btn btn-light px-4">Volver</a>
+                            <button type="submit" class="btn btn-success fw-bold px-4 py-2">Confirmar y Realizar Pedido</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Carrito | NutriGo</title>
+    <link rel="icon" href="{% static 'img/iconew.ico' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body style="background-color: #f8fafc; font-family: sans-serif;">
+
+    <header class="navbar" style="background:#fff; padding: 1rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+        <a href="{% url 'inicio' %}" style="text-decoration: none; font-weight: bold; color: #16a34a; font-size: 1.4rem;">NutriGo</a>
+        <a href="{% url 'catalogo' %}" style="text-decoration: none; color: #64748b; font-weight: 500;">← Volver al Catálogo</a>
+    </header>
+
+    <main class="container" style="max-width: 800px; margin: 3rem auto; padding: 0 1.5rem;">
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background: #e0f2fe; color: #0369a1; padding: 12px 16px; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500; border: 1px solid #bae6fd;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h1 style="color: #1e293b; margin-bottom: 1.5rem;">Tu Carrito de Compras</h1>
+
+        {% if items %}
+            <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 1.5rem; margin-bottom: 2rem;">
+                {% static "img/iconew.ico" as icono_default %}
+                {% for item in items %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; gap: 1.25rem;">
+                        <!-- Imagen con fallback seguro -->
+                        {% static "img/iconew.ico" as icono_default %}
+                        {% if item.producto.imagen %}
+                            <img src="{% static 'img/' %}{{ item.producto.nombre_archivo_limpio }}" 
+                                onerror="if (!this.dataset.triedMedia) { this.dataset.triedMedia=true; this.src='/media/{{ item.producto.nombre_archivo_limpio }}'; } else { this.src='{{ icono_default }}'; }" 
+                                alt="{{ item.producto.nombre }}" 
+                                style="width: 60px; height: 60px; object-fit: contain; border-radius: 8px; background: #f8fafc; padding: 4px;">
+                        {% else %}
+                            <img src="{{ icono_default }}" alt="{{ item.producto.nombre }}" style="width: 50px; height: 50px;">
+                        {% endif %}
+
+                        <div>
+                            <h3 style="margin: 0; color: #0f172a; font-size: 1.05rem;">{{ item.producto.nombre }}</h3>
+                            <span style="color: #64748b; font-size: 0.85rem;">
+                                Cantidad: {{ item.cantidad }} x ${{ item.precio_unitario|intcomma }}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1.5rem;">
+                        <strong style="font-size: 1.15rem; color: #16a34a;">${{ item.subtotal|intcomma }}</strong>
+                        <a href="{% url 'eliminar_del_carrito' item.producto.id %}" style="background: #fee2e2; color: #dc2626; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;">
+                            Eliminar
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem;">
+                    <span style="font-size: 1.2rem; font-weight: bold; color: #1e293b;">Total General:</span>
+                    <span style="font-size: 1.5rem; font-weight: bold; color: #16a34a;">${{ total_general|intcomma }}</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                <a href="{% url 'catalogo' %}" style="background: #f1f5f9; color: #475569; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600;">
+                    Seguir comprando
+                </a>
+                <a href="{% url 'pagar_carrito' %}" style="background: #16a34a; color: white; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 1rem;">
+                    Continuar con la Compra →
+                </a>
+            </div>
+        {% else %}
+            <div style="background: #fff; border-radius: 12px; padding: 3rem 1.5rem; text-align: center; border: 1px solid #e2e8f0;">
+                <p style="color: #64748b; font-size: 1.1rem; margin-bottom: 1.5rem;">Tu carrito está actualmente vacío.</p>
+                <a href="{% url 'catalogo' %}" style="background: #16a34a; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600;">
+                    Ir al Catálogo a comprar
+                </a>
+            </div>
+        {% endif %}
+    </main>
+
+</body>
+</html>
